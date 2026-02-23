@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # Servicio de la API YOLO
+  yolo-api:
+    build:
+      context: ./api
+      dockerfile: dockerfile.api
+    container_name: yolo-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./Yolo:/app/models  # Montar la carpeta de modelos YOLO
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - yolo-network
+    restart: unless-stopped
+
+  # Servicio de la aplicación Streamlit
+  yolo-app:
+    build:
+      context: ./app
+      dockerfile: dockerfile.app
+    container_name: yolo-app
+    ports:
+      - "8501:8501"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - BACKEND_URL=http://yolo-api:8000  # URL interna del contenedor API
+    depends_on:
+      - yolo-api
+    networks:
+      - yolo-network
+    restart: unless-stopped
+
+# Red personalizada para comunicación entre servicios
+networks:
+  yolo-network:
+    driver: bridge
+
+# Volúmenes para persistencia de datos
+volumes:
+  yolo-models:
+    driver: local

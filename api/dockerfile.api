@@ -1,0 +1,40 @@
+# Dockerfile para la API YOLO
+FROM python:3.9-slim
+
+# Establecer directorio de trabajo
+WORKDIR /app
+
+# Instalar dependencias del sistema necesarias para OpenCV y YOLO
+RUN apt-get update && apt-get install -y \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    libgomp1 \
+    libglib2.0-0 \
+    libgtk-3-0 \
+    libgl1-mesa-glx \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copiar requirements.txt si existe, sino crear uno básico
+COPY requirements.txt* ./
+
+# Si no existe requirements.txt, instalar dependencias básicas
+RUN pip install --no-cache-dir \
+    flask \
+    ultralytics \
+    pillow \
+    numpy \
+    opencv-python-headless
+
+# Copiar el código de la API
+COPY . .
+
+# Crear directorio para modelos
+RUN mkdir -p models
+
+# Exponer el puerto 8000
+EXPOSE 8000
+
+# Comando para ejecutar la aplicación
+CMD ["python", "api.py"]
